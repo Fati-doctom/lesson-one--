@@ -1,0 +1,10 @@
+{
+  "name": "زبان دوازدهم",
+  "short_name": "زبان ۱۲",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "lang": "fa",
+  "dir": "rtl"
+}
