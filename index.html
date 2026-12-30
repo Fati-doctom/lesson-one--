@@ -1,495 +1,5 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#4f46e5">
-<title>زبان دوازدهم</title>
-<link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  :root{
-    --primary:#4f46e5;--primary-light:#eef2ff;
-    --success:#16a34a;--danger:#dc2626;--bg:#f8fafc;--card:#ffffff;
-    --text:#1e293b;--muted:#64748b;--border:#e2e8f0;
-    --shadow:0 4px 20px rgba(15,23,42,.08);
-  }
-  html,body{height:100%;}
-  body{
-    font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:var(--text);
-    overflow-x:hidden;direction:rtl;
-  }
-  #app{min-height:100vh;display:flex;flex-direction:column;}
-
-  .topbar{
-    position:sticky;top:0;z-index:100;
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);
-    color:#fff;padding:14px 16px;
-    display:flex;align-items:center;gap:12px;
-    box-shadow:0 2px 12px rgba(79,70,229,.3);
-  }
-  .topbar button{
-    background:rgba(255,255,255,.18);border:none;color:#fff;
-    width:38px;height:38px;border-radius:10px;cursor:pointer;
-    font-size:20px;display:flex;align-items:center;justify-content:center;
-    transition:.2s;
-  }
-  .topbar button:active{transform:scale(.92);}
-  .topbar h1{font-size:17px;font-weight:700;flex:1;}
-
-  .screen{display:none;padding:16px;animation:fade .25s ease;flex:1;}
-  .screen.active{display:block;}
-  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-
-  .hero{text-align:center;padding:32px 16px 24px;}
-  .hero h2{font-size:26px;font-weight:800;color:var(--primary);margin-bottom:8px;}
-  .hero p{color:var(--muted);font-size:14px;}
-  .lesson-grid{display:grid;gap:14px;margin-top:20px;}
-  .lesson-card{
-    background:var(--card);border-radius:18px;padding:20px;
-    display:flex;align-items:center;gap:16px;cursor:pointer;
-    box-shadow:var(--shadow);border:2px solid transparent;transition:.2s;
-  }
-  .lesson-card:active{transform:scale(.98);border-color:var(--primary);}
-  .lesson-icon{
-    width:56px;height:56px;border-radius:14px;
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);
-    display:flex;align-items:center;justify-content:center;
-    font-size:26px;color:#fff;flex-shrink:0;
-  }
-  .lesson-info h3{font-size:17px;font-weight:700;}
-  .lesson-info span{font-size:13px;color:var(--muted);}
-
-  .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;}
-  .menu-card{
-    background:var(--card);border-radius:18px;padding:22px 14px;
-    text-align:center;cursor:pointer;box-shadow:var(--shadow);
-    border:2px solid transparent;transition:.2s;
-  }
-  .menu-card:active{transform:scale(.96);border-color:var(--primary);}
-  .menu-card .emoji{font-size:34px;display:block;margin-bottom:10px;}
-  .menu-card span{font-size:14px;font-weight:600;}
-  .menu-card small{display:block;font-size:11px;color:var(--muted);margin-top:4px;}
-
-  .passage{
-    background:var(--card);border-radius:16px;padding:18px;
-    line-height:2;font-size:15px;box-shadow:var(--shadow);
-    margin-bottom:18px;direction:ltr;text-align:left;
-  }
-  .passage p{margin-bottom:10px;}
-  .sentence-list{display:flex;flex-direction:column;gap:12px;}
-  .sentence{
-    background:var(--card);border-radius:14px;box-shadow:var(--shadow);
-    overflow:hidden;border:1px solid var(--border);
-  }
-  .sentence-head{
-    display:flex;align-items:flex-start;gap:10px;padding:14px;cursor:pointer;
-  }
-  .sentence-text{
-    flex:1;direction:ltr;text-align:left;font-size:15px;line-height:1.7;
-    font-weight:500;
-  }
-  .speak-btn{
-    background:var(--primary-light);color:var(--primary);
-    border:none;width:38px;height:38px;border-radius:50%;
-    cursor:pointer;font-size:18px;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;
-    transition:.2s;
-  }
-  .speak-btn:active{transform:scale(.9);background:var(--primary);color:#fff;}
-  .speak-btn.playing{background:var(--primary);color:#fff;animation:pulse 1s infinite;}
-  @keyframes pulse{50%{transform:scale(1.1);}}
-  .sentence-body{
-    max-height:0;overflow:hidden;transition:max-height .35s ease;
-    border-top:0 solid var(--border);
-  }
-  .sentence.open .sentence-body{max-height:900px;border-top:1px solid var(--border);}
-  .sentence-body-inner{padding:14px;background:#fafbff;}
-  .translation{
-    font-size:14px;line-height:1.9;color:var(--text);margin-bottom:12px;
-    padding:10px;background:#fff;border-radius:10px;
-    border-right:3px solid var(--primary);
-  }
-  .words-title{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;}
-  .word-chips{display:flex;flex-wrap:wrap;gap:8px;}
-  .word-chip{
-    background:#fff;border:1px solid var(--border);border-radius:10px;
-    padding:7px 10px;font-size:13px;display:flex;flex-direction:column;
-    direction:ltr;text-align:left;
-  }
-  .word-chip b{color:var(--primary);font-weight:700;}
-  .word-chip small{color:var(--muted);font-size:11px;margin-top:2px;}
-
-  .fc-progress{
-    background:var(--card);border-radius:14px;padding:14px;
-    margin-bottom:16px;box-shadow:var(--shadow);
-  }
-  .fc-progress-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;font-weight:600;}
-  .progress-bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden;}
-  .progress-fill{height:100%;background:linear-gradient(90deg,#4f46e5,#7c3aed);width:0;transition:width .4s;}
-  .fc-card{
-    background:var(--card);border-radius:20px;min-height:220px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:28px;text-align:center;box-shadow:var(--shadow);
-    cursor:pointer;direction:ltr;
-  }
-  .fc-card .fc-word{font-size:30px;font-weight:800;color:var(--primary);}
-  .fc-card .fc-hint{font-size:13px;color:var(--muted);margin-top:12px;direction:rtl;}
-  .fc-card .fc-answer{font-size:20px;font-weight:600;color:var(--success);margin-top:14px;line-height:1.7;}
-  .fc-buttons{display:flex;gap:12px;margin-top:16px;}
-  .fc-buttons button{
-    flex:1;padding:14px;border:none;border-radius:14px;font-family:inherit;
-    font-size:15px;font-weight:700;cursor:pointer;transition:.2s;
-  }
-  .btn-known{background:#dcfce7;color:var(--success);}
-  .btn-unknown{background:#fee2e2;color:var(--danger);}
-  .fc-buttons button:active{transform:scale(.96);}
-  .fc-cat-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;}
-  .fc-cat-tabs button{
-    white-space:nowrap;padding:9px 16px;border-radius:99px;border:none;
-    background:var(--card);color:var(--muted);font-family:inherit;font-size:13px;
-    font-weight:600;cursor:pointer;box-shadow:var(--shadow);
-  }
-  .fc-cat-tabs button.active{background:var(--primary);color:#fff;}
-
-  .game-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;}
-  .game-tabs button{
-    white-space:nowrap;padding:9px 16px;border-radius:99px;border:none;
-    background:var(--card);color:var(--muted);font-family:inherit;font-size:13px;
-    font-weight:600;cursor:pointer;box-shadow:var(--shadow);
-  }
-  .game-tabs button.active{background:var(--primary);color:#fff;}
-  .game-stats{display:flex;gap:10px;margin-bottom:14px;}
-  .stat{
-    flex:1;background:var(--card);border-radius:12px;padding:10px;
-    text-align:center;box-shadow:var(--shadow);
-  }
-  .stat b{display:block;font-size:18px;color:var(--primary);}
-  .stat small{font-size:11px;color:var(--muted);}
-  .game-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .game-col{display:flex;flex-direction:column;gap:10px;}
-  .game-col-title{font-size:12px;color:var(--muted);font-weight:600;text-align:center;margin-bottom:4px;}
-  .game-item{
-    background:var(--card);border:2px solid var(--border);border-radius:12px;
-    padding:12px 8px;font-size:13px;text-align:center;cursor:pointer;
-    transition:.2s;direction:ltr;min-height:56px;
-    display:flex;align-items:center;justify-content:center;line-height:1.4;
-  }
-  .game-item:active{transform:scale(.96);}
-  .game-item.selected{border-color:var(--primary);background:var(--primary-light);}
-  .game-item.correct{border-color:var(--success);background:#dcfce7;color:var(--success);font-weight:700;pointer-events:none;}
-  .game-item.wrong{border-color:var(--danger);background:#fee2e2;color:var(--danger);}
-  .game-item.matched{opacity:.35;pointer-events:none;}
-  .refresh-btn{
-    display:block;width:100%;margin-top:16px;padding:14px;
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;
-    border:none;border-radius:14px;font-family:inherit;font-size:15px;
-    font-weight:700;cursor:pointer;transition:.2s;
-  }
-  .refresh-btn:active{transform:scale(.97);}
-  .game-done{
-    text-align:center;padding:20px;background:#dcfce7;border-radius:14px;
-    color:var(--success);font-weight:700;margin-top:14px;
-  }
-
-  .toast{
-    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
-    background:#1e293b;color:#fff;padding:12px 22px;border-radius:99px;
-    font-size:14px;font-weight:600;z-index:999;opacity:0;
-    transition:.3s;pointer-events:none;
-  }
-  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
-
-  .page-title{font-size:19px;font-weight:800;margin-bottom:4px;}
-  .page-sub{font-size:13px;color:var(--muted);margin-bottom:16px;}
-</style>
-</head>
-<body>
-<div id="app">
-  <div class="topbar">
-    <button id="backBtn" style="display:none" onclick="goBack()">→</button>
-    <h1 id="topTitle">زبان دوازدهم</h1>
-  </div>
-
-  <div class="screen active" id="screen-home">
-    <div class="hero">
-      <h2>📚 کتاب درسی زبان دوازدهم</h2>
-      <p>یک درس را انتخاب کنید</p>
-    </div>
-    <div class="lesson-grid">
-      <div class="lesson-card" onclick="openLesson()">
-        <div class="lesson-icon">۱</div>
-        <div class="lesson-info">
-          <h3>درس ۱</h3>
-          <span>Respect your Parents</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="screen" id="screen-lesson">
-    <div class="page-title">درس ۱</div>
-    <div class="page-sub">Respect your Parents</div>
-    <div class="menu-grid">
-      <div class="menu-card" onclick="openReading()">
-        <span class="emoji">📖</span>
-        <span>ریدینگ</span>
-        <small>Reading</small>
-      </div>
-      <div class="menu-card" onclick="openConversation()">
-        <span class="emoji">💬</span>
-        <span>مکالمه</span>
-        <small>Conversation</small>
-      </div>
-      <div class="menu-card" onclick="openFlashcards()">
-        <span class="emoji">🃏</span>
-        <span>فلش کارت</span>
-        <small>Flash Cards</small>
-      </div>
-      <div class="menu-card" onclick="openGame()">
-        <span class="emoji">🎮</span>
-        <span>بازی</span>
-        <small>Matching Game</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="screen" id="screen-reading">
-    <div class="page-title">📖 ریدینگ</div>
-    <div class="page-sub">Respect your Parents</div>
-    <div class="passage" id="readingPassage"></div>
-    <div class="sentence-list" id="readingList"></div>
-  </div>
-
-  <div class="screen" id="screen-conversation">
-    <div class="page-title">💬 مکالمه</div>
-    <div class="page-sub">Dr. Mohammad Gharib</div>
-    <div class="passage" id="convPassage"></div>
-    <div class="sentence-list" id="convList"></div>
-  </div>
-
-  <div class="screen" id="screen-flashcards">
-    <div class="page-title">🃏 فلش کارت</div>
-    <div class="page-sub">لغات مهم را مرور کنید</div>
-    <div class="fc-cat-tabs" id="fcCatTabs"></div>
-    <div class="fc-progress">
-      <div class="fc-progress-top">
-        <span>پیشرفت یادگیری</span>
-        <span id="fcProgressText">0 از 0</span>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" id="fcProgressFill"></div></div>
-    </div>
-    <div class="fc-card" id="fcCard" onclick="flipCard()">
-      <div class="fc-word" id="fcWord">—</div>
-      <div class="fc-hint" id="fcHint">برای دیدن معنی کلیک کنید</div>
-      <div class="fc-answer" id="fcAnswer" style="display:none"></div>
-    </div>
-    <div class="fc-buttons">
-      <button class="btn-unknown" onclick="markCard(false)">❌ بلد نبودم</button>
-      <button class="btn-known" onclick="markCard(true)">✅ بلد بودم</button>
-    </div>
-  </div>
-
-  <div class="screen" id="screen-game">
-    <div class="page-title">🎮 بازی تطبیق</div>
-    <div class="page-sub">کلمه را به تعریف/مترادف وصل کنید</div>
-    <div class="game-tabs" id="gameTabs"></div>
-    <div class="game-stats">
-      <div class="stat"><b id="statCorrect">0</b><small>درست</small></div>
-      <div class="stat"><b id="statWrong">0</b><small>غلط</small></div>
-      <div class="stat"><b id="statLeft">0</b><small>باقی‌مانده</small></div>
-    </div>
-    <div class="game-board">
-      <div class="game-col">
-        <div class="game-col-title">کلمات</div>
-        <div id="gameWords"></div>
-      </div>
-      <div class="game-col">
-        <div class="game-col-title">تعاریف / مترادف‌ها</div>
-        <div id="gameDefs"></div>
-      </div>
-    </div>
-    <button class="refresh-btn" onclick="shuffleGame()">🔄 چیدمان جدید / شروع دوباره</button>
-    <div id="gameDone"></div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-const READING_PASSAGE = `On a spring morning, an old woman was sitting on the sofa in her house. Her young son was reading a newspaper. Suddenly a pigeon sat on the window.
-The mother asked her son quietly, "What is this?" The son replied: "It is a pigeon". After a few minutes, she asked her son for the second time, "What is this?" The son said, "Mom, I have just told you, 'It's a pigeon, a pigeon'". After a little while, the old mother asked her son for the third time, "What is this?" This time the son shouted at his mother, "Why do you keep asking me the same question again and again? Are you hard of hearing?"
-A little later, the mother went to her room and came back with an old diary. She said, "My dear son, I bought this diary when you were born". Then, she opened a page and kindly asked her son to read that page. The son looked at the page, paused and started reading it aloud:
-Today my little son was sitting on my lap, when a pigeon sat on the window. My son asked me what it was 15 times, and I replied to him all 15 times that it was a pigeon. I hugged him lovingly each time when he asked me the same question again and again. I did not feel angry at all. I was actually feeling happy for my lovely child.
-Suddenly the son burst into tears, hugged his old mother and said repeatedly, "Mom, mom, forgive me; please forgive me." The old woman hugged her son, kissed him and said calmly, "We must care for those who once cared for us. We all know how parents cared for their children for every little thing. Children must love them, respect them, and care for them".`;
-
-const CONV_PASSAGE = `Sara has been in the Children's Medical Center for a week. She has caught a terrible flu. The doctor told her to stay there to get better. There is a photograph of an old man on the wall. While the nurse is taking her temperature, they start talking.
-Sara: Excuse me, who is that man in the picture?
-Nurse: Oh, don't you know him? Have you ever heard of Dr. Mohammad Gharib?
-Sara: I guess I have only seen his name in my English book, but I'm not sure about it.
-Nurse: Dr. Gharib was a famous physician.
-Sara: Oh,… can you tell me a little about his life?
-Nurse: Dr. Gharib was born in Tehran in 1288. After receiving his diploma, he went abroad to study medicine. In 1316, he became a physician and then came back to his homeland. In 1347, this center was founded by Dr. Gharib and one of his close friends.
-Sara: Really? I didn't know that.
-Nurse: Dr. Gharib was also a generous man. He spared no pains to cure sick children. He was very friendly and helpful to poor families. Not surprisingly, he was regarded as a dedicated physician.
-Sara: It's a pity! I didn't know such a great man.
-Nurse: He was known as a distinguished university professor, too. The first Persian textbook on children's diseases was written by him. He taught medicine to thousands of students.
-Sara: Oh, what a great man he was!
-Nurse: By the way, it might be interesting to know that your physician was one of Dr. Gharib's students!`;
-
-const READING_SENTENCES = [
-  { en:"On a spring morning, an old woman was sitting on the sofa in her house.",
-    fa:"در یک صبح بهاری، زنی پیر روی مبل خانه‌اش نشسته بود.",
-    words:[["spring","بهار"],["morning","صبح"],["old","پیر"],["woman","زن"],["sitting","نشستن"],["sofa","مبل"],["house","خانه"]] },
-  { en:"Her young son was reading a newspaper.",
-    fa:"پسر جوانش داشت روزنامه می‌خواند.",
-    words:[["young","جوان"],["son","پسر"],["reading","خواندن"],["newspaper","روزنامه"]] },
-  { en:"Suddenly a pigeon sat on the window.",
-    fa:"ناگهان کبوتری روی پنجره نشست.",
-    words:[["suddenly","ناگهان"],["pigeon","کبوتر"],["sat","نشست"],["window","پنجره"]] },
-  { en:"The mother asked her son quietly, \"What is this?\"",
-    fa:"مادر با آرامش از پسرش پرسید: «این چیست؟»",
-    words:[["mother","مادر"],["asked","پرسید"],["quietly","آرام، بی‌صدا"],["what","چه"]] },
-  { en:"The son replied: \"It is a pigeon\".",
-    fa:"پسر پاسخ داد: «این یک کبوتر است».",
-    words:[["replied","پاسخ داد"],["pigeon","کبوتر"]] },
-  { en:"After a few minutes, she asked her son for the second time, \"What is this?\"",
-    fa:"بعد از چند دقیقه، برای بار دوم از پسرش پرسید: «این چیست؟»",
-    words:[["after","بعد از"],["few","چند"],["minutes","دقیقه‌ها"],["second","دوم"],["time","بار"]] },
-  { en:"The son said, \"Mom, I have just told you, 'It's a pigeon, a pigeon'\".",
-    fa:"پسر گفت: «مامان، همین الان بهت گفتم، این یک کبوتر است، یک کبوتر».",
-    words:[["said","گفت"],["told","گفته‌ام"],["just","همین الان"]] },
-  { en:"After a little while, the old mother asked her son for the third time, \"What is this?\"",
-    fa:"کمی بعد، مادر پیر برای بار سوم از پسرش پرسید: «این چیست؟»",
-    words:[["little","کمی"],["while","مدت"],["third","سوم"],["mother","مادر"]] },
-  { en:"This time the son shouted at his mother, \"Why do you keep asking me the same question again and again?\"",
-    fa:"این بار پسر سر مادرش فریاد زد: «چرا مدام یک سؤال را از من می‌پرسی؟»",
-    words:[["shouted","فریاد زد"],["keep","ادامه دادن"],["same","یکسان"],["question","سؤال"],["again and again","بارها و بارها"]] },
-  { en:"\"Are you hard of hearing?\"",
-    fa:"«آیا گوشت سنگین است (کم‌شنوا شده‌ای)؟»",
-    words:[["hard of hearing","کم‌شنوا"]] },
-  { en:"A little later, the mother went to her room and came back with an old diary.",
-    fa:"کمی بعد، مادر به اتاقش رفت و با یک دفتر خاطرات قدیمی برگشت.",
-    words:[["later","بعدتر"],["went","رفت"],["room","اتاق"],["came back","برگشت"],["diary","دفتر خاطرات"]] },
-  { en:"She said, \"My dear son, I bought this diary when you were born\".",
-    fa:"گفت: «پسر عزیزم، من این دفتر را وقتی به دنیا آمدی خریدم».",
-    words:[["dear","عزیز"],["bought","خریدم"],["born","متولد شده"]] },
-  { en:"Then, she opened a page and kindly asked her son to read that page.",
-    fa:"سپس صفحه‌ای را باز کرد و با مهربانی از پسرش خواست آن صفحه را بخواند.",
-    words:[["opened","باز کرد"],["page","صفحه"],["kindly","مهربانانه"],["read","خواندن"]] },
-  { en:"The son looked at the page, paused and started reading it aloud.",
-    fa:"پسر به صفحه نگاه کرد، مکث کرد و شروع به خواندن بلند آن کرد.",
-    words:[["looked","نگاه کرد"],["paused","مکث کرد"],["started","شروع کرد"],["aloud","بلند"]] },
-  { en:"Today my little son was sitting on my lap, when a pigeon sat on the window.",
-    fa:"امروز پسر کوچکم روی دامنم نشسته بود که کبوتری روی پنجره نشست.",
-    words:[["lap","دامن"],["pigeon","کبوتر"],["window","پنجره"]] },
-  { en:"My son asked me what it was 15 times, and I replied to him all 15 times that it was a pigeon.",
-    fa:"پسرم ۱۵ بار از من پرسید آن چیست و من هر ۱۵ بار به او پاسخ دادم که کبوتر است.",
-    words:[["asked","پرسید"],["times","بارها"],["replied","پاسخ دادم"]] },
-  { en:"I hugged him lovingly each time when he asked me the same question again and again.",
-    fa:"هر بار که همان سؤال را دوباره و دوباره می‌پرسید، او را با عشق در آغوش می‌گرفتم.",
-    words:[["hugged","در آغوش گرفتم"],["lovingly","با عشق"],["each time","هر بار"],["same","همان"],["question","سؤال"]] },
-  { en:"I did not feel angry at all.",
-    fa:"اصلاً عصبانی نشدم.",
-    words:[["feel","احساس کردن"],["angry","عصبانی"],["at all","اصلاً"]] },
-  { en:"I was actually feeling happy for my lovely child.",
-    fa:"در واقع برای فرزند دوست‌داشتنی‌ام احساس خوشحالی می‌کردم.",
-    words:[["actually","در واقع"],["happy","خوشحال"],["lovely","دوست‌داشتنی"],["child","کودک"]] },
-  { en:"Suddenly the son burst into tears, hugged his old mother and said repeatedly, \"Mom, mom, forgive me; please forgive me.\"",
-    fa:"ناگهان پسر به گریه افتاد، مادر پیرش را در آغوش گرفت و مکرراً گفت: «مامان، مامان، من را ببخش؛ لطفاً من را ببخش».",
-    words:[["burst into tears","به گریه افتاد"],["hugged","در آغوش گرفت"],["repeatedly","مکرراً"],["forgive","بخشیدن"]] },
-  { en:"The old woman hugged her son, kissed him and said calmly, \"We must care for those who once cared for us.\"",
-    fa:"زن پیر پسرش را در آغوش گرفت، بوسیدش و با آرامش گفت: «باید از کسانی مراقبت کنیم که زمانی از ما مراقبت کردند».",
-    words:[["kissed","بوسید"],["calmly","با آرامش"],["care for","مراقبت کردن"],["once","زمانی"]] },
-  { en:"We all know how parents cared for their children for every little thing.",
-    fa:"همه‌ی ما می‌دانیم که والدین چگونه برای هر چیز کوچکی از فرزندانشان مراقبت کردند.",
-    words:[["parents","والدین"],["cared","مراقبت کردند"],["children","فرزندان"],["little","کوچک"]] },
-  { en:"Children must love them, respect them, and care for them.",
-    fa:"فرزندان باید آن‌ها را دوست بدارند، به آن‌ها احترام بگذارند و از آن‌ها مراقبت کنند.",
-    words:[["love","دوست داشتن"],["respect","احترام گذاشتن"],["care for","مراقبت کردن"]] }
-];
-
-const CONV_SENTENCES = [
-  { en:"Sara has been in the Children's Medical Center for a week.",
-    fa:"سارا یک هفته است که در مرکز پزشکی کودکان بستری است.",
-    words:[["has been","بوده است"],["Medical Center","مرکز پزشکی"],["week","هفته"]] },
-  { en:"She has caught a terrible flu.",
-    fa:"او به یک آنفولانزای وحشتناک مبتلا شده است.",
-    words:[["caught","گرفتار شد"],["terrible","وحشتناک"],["flu","آنفولانزا"]] },
-  { en:"The doctor told her to stay there to get better.",
-    fa:"پزشک به او گفت برای بهتر شدن آنجا بماند.",
-    words:[["doctor","پزشک"],["stay","ماندن"],["get better","بهتر شدن"]] },
-  { en:"There is a photograph of an old man on the wall.",
-    fa:"عکسی از یک مرد پیر روی دیوار است.",
-    words:[["photograph","عکس"],["old","پیر"],["wall","دیوار"]] },
-  { en:"While the nurse is taking her temperature, they start talking.",
-    fa:"در حالی که پرستار دمای او را می‌گیرد، آن‌ها شروع به صحبت می‌کنند.",
-    words:[["while","در حالی که"],["nurse","پرستار"],["temperature","دما، تب"],["start","شروع کردن"]] },
-  { en:"Sara: Excuse me, who is that man in the picture?",
-    fa:"سارا: ببخشید، آن مرد در تصویر کیست؟",
-    words:[["excuse me","ببخشید"],["picture","تصویر"]] },
-  { en:"Nurse: Oh, don't you know him? Have you ever heard of Dr. Mohammad Gharib?",
-    fa:"پرستار: اوه، او را نمی‌شناسی؟ آیا تا به حال نام دکتر محمد قریب را شنیده‌ای؟",
-    words:[["heard of","شنیده‌ای از"]] },
-  { en:"Sara: I guess I have only seen his name in my English book, but I'm not sure about it.",
-    fa:"سارا: حدس می‌زنم فقط نامش را در کتاب انگلیسی‌ام دیده‌ام، اما مطمئن نیستم.",
-    words:[["guess","حدس زدن"],["only","فقط"],["seen","دیده‌ام"],["sure","مطمئن"]] },
-  { en:"Nurse: Dr. Gharib was a famous physician.",
-    fa:"پرستار: دکتر قریب یک پزشک معروف بود.",
-    words:[["famous","معروف"],["physician","پزشک"]] },
-  { en:"Sara: Oh,… can you tell me a little about his life?",
-    fa:"سارا: اوه... می‌توانی کمی از زندگی‌اش به من بگویی؟",
-    words:[["little","کمی"],["life","زندگی"]] },
-  { en:"Nurse: Dr. Gharib was born in Tehran in 1288.",
-    fa:"پرستار: دکتر قریب در سال ۱۲۸۸ در تهران به دنیا آمد.",
-    words:[["born","متولد شد"]] },
-  { en:"After receiving his diploma, he went abroad to study medicine.",
-    fa:"پس از دریافت دیپلمش، برای تحصیل پزشکی به خارج رفت.",
-    words:[["receiving","دریافت کردن"],["diploma","دیپلم"],["went abroad","به خارج رفت"],["study","تحصیل کردن"],["medicine","پزشکی"]] },
-  { en:"In 1316, he became a physician and then came back to his homeland.",
-    fa:"در سال ۱۳۱۶ پزشک شد و سپس به میهنش بازگشت.",
-    words:[["became","شد"],["came back","بازگشت"],["homeland","سرزمین مادری"]] },
-  { en:"In 1347, this center was founded by Dr. Gharib and one of his close friends.",
-    fa:"در سال ۱۳۴۷، این مرکز توسط دکتر قریب و یکی از دوستان نزدیکش بنا نهاده شد.",
-    words:[["founded","بنا نهاده شد"],["center","مرکز"],["close","نزدیک"],["friends","دوستان"]] },
-  { en:"Sara: Really? I didn't know that.",
-    fa:"سارا: واقعاً؟ من این را نمی‌دانستم.",
-    words:[["really","واقعاً"],["know","دانستن"]] },
-  { en:"Nurse: Dr. Gharib was also a generous man.",
-    fa:"پرستار: دکتر قریب همچنین مردی سخاوتمند بود.",
-    words:[["also","همچنین"],["generous","سخاوتمند"]] },
-  { en:"He spared no pains to cure sick children.",
-    fa:"او برای درمان کودکان بیمار از هیچ تلاشی دریغ نکرد.",
-    words:[["spare no pains","از هیچ تلاشی دریغ نکردن"],["cure","درمان کردن"],["sick","بیمار"],["children","کودکان"]] },
-  { en:"He was very friendly and helpful to poor families.",
-    fa:"او با خانواده‌های فقیر بسیار مهربان و کمک‌کننده بود.",
-    words:[["friendly","مهربان"],["helpful","کمک‌کننده"],["poor","فقیر"],["families","خانواده‌ها"]] },
-  { en:"Not surprisingly, he was regarded as a dedicated physician.",
-    fa:"تعجب‌آور نیست که او یک پزشک فداکار به حساب می‌آمد.",
-    words:[["not surprisingly","تعجب‌آور نیست"],["regarded as","به حساب آمدن"],["dedicated","فداکار"]] },
-  { en:"Sara: It's a pity! I didn't know such a great man.",
-    fa:"سارا: حیف است! من چنین مرد بزرگی را نمی‌شناختم.",
-    words:[["it's a pity","حیف است"],["such","چنین"],["great","بزرگ"]] },
-  { en:"Nurse: He was known as a distinguished university professor, too.",
-    fa:"پرستار: او همچنین به عنوان یک استاد دانشگاه برجسته شناخته می‌شد.",
-    words:[["known as","شناخته شده به عنوان"],["distinguished","برجسته"],["university","دانشگاه"],["professor","استاد"]] },
-  { en:"The first Persian textbook on children's diseases was written by him.",
-    fa:"اولین کتاب درسی فارسی درباره بیماری‌های کودکان توسط او نوشته شد.",
-    words:[["first","اولین"],["Persian","فارسی"],["textbook","کتاب درسی"],["diseases","بیماری‌ها"],["written","نوشته شده"]] },
-  { en:"He taught medicine to thousands of students.",
-    fa:"او پزشکی را به هزاران دانشجو آموزش داد.",
-    words:[["taught","آموزش داد"],["thousands","هزاران"],["students","دانشجویان"]] },
-  { en:"Sara: Oh, what a great man he was!",
-    fa:"سارا: اوه، چه مرد بزرگی بود!",
-    words:[["what a","چه"],["great","بزرگ"]] },
-  { en:"Nurse: By the way, it might be interesting to know that your physician was one of Dr. Gharib's students!",
-    fa:"پرستار: راستی، ممکن است جالب باشد بدانی که پزشک تو یکی از شاگردان دکتر قریب بود!",
-    words:[["by the way","راستی"],["might","ممکن است"],["interesting","جالب"],["one of","یکی از"]] }
-];
-
-const VOCAB = {
+/* ===== لغات فلش‌کارت (فارسی) ===== */
+const VOCAB_FA = {
   reading: [
     ["pigeon","کبوتر"],["quietly","آرام، بی‌صدا"],["reply","پاسخ دادن"],["shout","فریاد زدن"],
     ["hard of hearing","کم‌شنوا"],["diary","دفتر خاطرات"],["aloud","بلند، با صدای بلند"],["pause","مکث کردن"],
@@ -522,388 +32,96 @@ const VOCAB = {
   ]
 };
 
-let historyStack = [];
-
-function goBack(){
-  if(historyStack.length > 0){
-    const prev = historyStack.pop();
-    showScreen(prev, false);
-  }
-}
-
-function showScreen(id, push){
-  if(push === undefined) push = true;
-  if(push){
-    const cur = document.querySelector('.screen.active');
-    if(cur) historyStack.push(cur.id);
-  }
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.getElementById('backBtn').style.display = (id === 'screen-home') ? 'none' : 'flex';
-  window.scrollTo(0,0);
-
-  const titles = {
-    'screen-home':'زبان دوازدهم',
-    'screen-lesson':'درس ۱',
-    'screen-reading':'📖 ریدینگ',
-    'screen-conversation':'💬 مکالمه',
-    'screen-flashcards':'🃏 فلش کارت',
-    'screen-game':'🎮 بازی'
-  };
-  document.getElementById('topTitle').textContent = titles[id] || 'زبان دوازدهم';
-}
-
-function openLesson(){ showScreen('screen-lesson'); }
-
-let currentUtterance = null;
-function speak(text, btnEl){
-  if(!('speechSynthesis' in window)){
-    toast('مرورگر شما از تلفظ پشتیبانی نمی‌کند');
-    return;
-  }
-  window.speechSynthesis.cancel();
-  currentUtterance = null;
-
-  document.querySelectorAll('.speak-btn.playing').forEach(b => b.classList.remove('playing'));
-
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  u.rate = 0.9;
-  u.pitch = 1.0;
-
-  const voices = window.speechSynthesis.getVoices();
-  const preferred = voices.find(v => v.lang === 'en-US' && /Google|Natural|Samantha|Alex|Microsoft/i.test(v.name))
-                 || voices.find(v => v.lang === 'en-US')
-                 || voices.find(v => v.lang.indexOf('en') === 0);
-  if(preferred) u.voice = preferred;
-
-  if(btnEl){
-    btnEl.classList.add('playing');
-    u.onend = function(){ btnEl.classList.remove('playing'); };
-    u.onerror = function(){ btnEl.classList.remove('playing'); };
-  }
-  currentUtterance = u;
-  window.speechSynthesis.speak(u);
-}
-
-if('speechSynthesis' in window){
-  window.speechSynthesis.onvoiceschanged = function(){};
-  window.speechSynthesis.getVoices();
-}
-
-function openReading(){
-  showScreen('screen-reading');
-  const passageEl = document.getElementById('readingPassage');
-  passageEl.innerHTML = READING_PASSAGE.split('\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
-  renderSentences(READING_SENTENCES, 'readingList');
-}
-
-function openConversation(){
-  showScreen('screen-conversation');
-  const passageEl = document.getElementById('convPassage');
-  passageEl.innerHTML = CONV_PASSAGE.split('\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
-  renderSentences(CONV_SENTENCES, 'convList');
-}
-
-function renderSentences(list, containerId){
-  const container = document.getElementById(containerId);
-  container.innerHTML = '';
-  list.forEach(function(s){
-    const div = document.createElement('div');
-    div.className = 'sentence';
-
-    const head = document.createElement('div');
-    head.className = 'sentence-head';
-
-    const textSpan = document.createElement('div');
-    textSpan.className = 'sentence-text';
-    textSpan.textContent = s.en;
-
-    const btn = document.createElement('button');
-    btn.className = 'speak-btn';
-    btn.innerHTML = '🔊';
-    btn.onclick = function(e){ e.stopPropagation(); speak(s.en, btn); };
-
-    head.appendChild(textSpan);
-    head.appendChild(btn);
-    head.onclick = function(e){
-      if(e.target.closest('.speak-btn')) return;
-      div.classList.toggle('open');
-    };
-
-    const body = document.createElement('div');
-    body.className = 'sentence-body';
-    const inner = document.createElement('div');
-    inner.className = 'sentence-body-inner';
-
-    const trans = document.createElement('div');
-    trans.className = 'translation';
-    trans.textContent = s.fa;
-
-    const wtitle = document.createElement('div');
-    wtitle.className = 'words-title';
-    wtitle.textContent = 'کلمات مهم این جمله:';
-
-    const chips = document.createElement('div');
-    chips.className = 'word-chips';
-    s.words.forEach(function(pair){
-      const chip = document.createElement('div');
-      chip.className = 'word-chip';
-      chip.innerHTML = '<b>' + pair[0] + '</b><small>' + pair[1] + '</small>';
-      chips.appendChild(chip);
-    });
-
-    inner.appendChild(trans);
-    inner.appendChild(wtitle);
-    inner.appendChild(chips);
-    body.appendChild(inner);
-
-    div.appendChild(head);
-    div.appendChild(body);
-    container.appendChild(div);
-  });
-}
-
-let fcCat = 'reading';
-let fcIndex = 0;
-let fcFlipped = false;
-let fcLearned = JSON.parse(localStorage.getItem('fcLearned') || '{}');
-
-function openFlashcards(){
-  showScreen('screen-flashcards');
-  renderFcTabs();
-  fcIndex = 0;
-  fcFlipped = false;
-  renderFcCard();
-}
-
-function renderFcTabs(){
-  const tabs = document.getElementById('fcCatTabs');
-  const cats = [
-    ['reading','ریدینگ'],
-    ['conversation','مکالمه'],
-    ['extra','تکمیلی ۱'],
-    ['extra2','تکمیلی ۲']
-  ];
-  tabs.innerHTML = '';
-  cats.forEach(function(c){
-    const b = document.createElement('button');
-    b.textContent = c[1];
-    b.className = (c[0] === fcCat) ? 'active' : '';
-    b.onclick = function(){
-      fcCat = c[0]; fcIndex = 0; fcFlipped = false;
-      renderFcTabs();
-      renderFcCard();
-    };
-    tabs.appendChild(b);
-  });
-}
-
-function currentFcList(){ return VOCAB[fcCat] || []; }
-
-function renderFcCard(){
-  const list = currentFcList();
-  const wordEl = document.getElementById('fcWord');
-  const hintEl = document.getElementById('fcHint');
-  const ansEl = document.getElementById('fcAnswer');
-  const progText = document.getElementById('fcProgressText');
-  const progFill = document.getElementById('fcProgressFill');
-
-  const learnedCount = list.filter(function(p){ return fcLearned[fcCat+':'+p[0]]; }).length;
-  progText.textContent = learnedCount + ' از ' + list.length;
-  progFill.style.width = (list.length ? (learnedCount/list.length*100) : 0) + '%';
-
-  if(fcIndex >= list.length){
-    wordEl.textContent = '🎉';
-    hintEl.textContent = 'همه کارت‌ها را دیدید!';
-    hintEl.style.display = 'block';
-    ansEl.style.display = 'none';
-    return;
-  }
-
-  const word = list[fcIndex][0];
-  const meaning = list[fcIndex][1];
-  wordEl.textContent = word;
-  ansEl.textContent = meaning;
-  ansEl.style.display = fcFlipped ? 'block' : 'none';
-  hintEl.style.display = fcFlipped ? 'none' : 'block';
-  hintEl.textContent = 'برای دیدن معنی کلیک کنید';
-}
-
-function flipCard(){
-  const list = currentFcList();
-  if(fcIndex >= list.length) return;
-  fcFlipped = !fcFlipped;
-  renderFcCard();
-}
-
-function markCard(known){
-  const list = currentFcList();
-  if(fcIndex >= list.length) return;
-  const word = list[fcIndex][0];
-  if(known) fcLearned[fcCat+':'+word] = true;
-  else delete fcLearned[fcCat+':'+word];
-  localStorage.setItem('fcLearned', JSON.stringify(fcLearned));
-
-  fcIndex++;
-  fcFlipped = false;
-  renderFcCard();
-
-  if(fcIndex >= list.length){
-    toast('🎉 مرور این دسته کامل شد!');
-  }
-}
-
-let gameCat = 'reading';
-let gameItems = [];
-let gameState = { selectedWord: null, matched: new Set(), correct: 0, wrong: 0, total: 0 };
-let leftOrder = [];
-let rightOrder = [];
-
-function openGame(){
-  showScreen('screen-game');
-  renderGameTabs();
-  startGame();
-}
-
-function renderGameTabs(){
-  const tabs = document.getElementById('gameTabs');
-  const cats = [
-    ['reading','ریدینگ'],
-    ['conversation','مکالمه'],
-    ['extra','تکمیلی ۱'],
-    ['extra2','تکمیلی ۲']
-  ];
-  tabs.innerHTML = '';
-  cats.forEach(function(c){
-    const b = document.createElement('button');
-    b.textContent = c[1];
-    b.className = (c[0] === gameCat) ? 'active' : '';
-    b.onclick = function(){
-      gameCat = c[0];
-      renderGameTabs();
-      startGame();
-    };
-    tabs.appendChild(b);
-  });
-}
-
-function startGame(){
-  const list = VOCAB[gameCat] || [];
-  gameItems = list.map(function(pair, i){
-    return { word: pair[0], def: pair[1], id: i };
-  });
-  gameState = { selectedWord: null, matched: new Set(), correct: 0, wrong: 0, total: gameItems.length };
-  document.getElementById('gameDone').innerHTML = '';
-  shuffleGame(true);
-}
-
-function shuffleArray(arr){
-  const a = arr.slice();
-  for(let i = a.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-  }
-  return a;
-}
-
-function shuffleGame(reset){
-  if(reset){
-    gameState = { selectedWord: null, matched: new Set(), correct: 0, wrong: 0, total: gameItems.length };
-    document.getElementById('gameDone').innerHTML = '';
-  }
-  leftOrder = shuffleArray(gameItems);
-  rightOrder = shuffleArray(gameItems);
-  gameState.selectedWord = null;
-  renderGame();
-  updateStats();
-}
-
-function renderGame(){
-  const wordsEl = document.getElementById('gameWords');
-  const defsEl = document.getElementById('gameDefs');
-  wordsEl.innerHTML = '';
-  defsEl.innerHTML = '';
-
-  const selected = gameState.selectedWord;
-
-  leftOrder.forEach(function(item){
-    const div = document.createElement('div');
-    div.className = 'game-item';
-    div.textContent = item.word;
-    if(gameState.matched.has(item.id)) div.classList.add('matched');
-    if(selected === item.id) div.classList.add('selected');
-    div.onclick = function(){
-      if(gameState.matched.has(item.id)) return;
-      gameState.selectedWord = item.id;
-      renderGame();
-    };
-    wordsEl.appendChild(div);
-  });
-
-  rightOrder.forEach(function(item){
-    const div = document.createElement('div');
-    div.className = 'game-item';
-    div.textContent = item.def;
-    if(gameState.matched.has(item.id)) div.classList.add('matched');
-    div.onclick = function(){
-      if(gameState.matched.has(item.id)) return;
-      if(gameState.selectedWord === null){
-        toast('ابتدا یک کلمه از ستون کلمات انتخاب کنید');
-        return;
-      }
-      const sel = gameState.selectedWord;
-      div.classList.remove('wrong','correct');
-      if(sel === item.id){
-        div.classList.add('correct');
-        gameState.matched.add(item.id);
-        gameState.correct++;
-        gameState.selectedWord = null;
-        updateStats();
-        setTimeout(function(){
-          renderGame();
-          checkDone();
-        }, 350);
-      } else {
-        div.classList.add('wrong');
-        gameState.wrong++;
-        updateStats();
-        setTimeout(function(){
-          div.classList.remove('wrong');
-        }, 700);
-      }
-    };
-    defsEl.appendChild(div);
-  });
-}
-
-function updateStats(){
-  document.getElementById('statCorrect').textContent = gameState.correct;
-  document.getElementById('statWrong').textContent = gameState.wrong;
-  document.getElementById('statLeft').textContent = gameState.total - gameState.matched.size;
-}
-
-function checkDone(){
-  if(gameState.matched.size === gameState.total && gameState.total > 0){
-    const done = document.getElementById('gameDone');
-    done.innerHTML = '<div class="game-done">🎉 تبریک! همه را درست تطبیق دادید!<br>درست: ' + gameState.correct + ' | غلط: ' + gameState.wrong + '</div>';
-  }
-}
-
-let toastTimer;
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
-}
-
-if('serviceWorker' in navigator){
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
-  });
-}
-</script>
-</body>
-</html>
+/* ===== لغات بازی (مترادف/تعریف انگلیسی) ===== */
+const VOCAB_GAME = {
+  reading: [
+    ["pigeon","dove; a bird with a plump body and short legs"],
+    ["quietly","softly; silently; in a low voice"],
+    ["reply","answer; respond"],
+    ["shout","yell; cry out loudly"],
+    ["hard of hearing","partially deaf; unable to hear well"],
+    ["diary","journal; a book for daily personal records"],
+    ["aloud","audibly; in a voice loud enough to be heard"],
+    ["pause","stop briefly; hesitate"],
+    ["lap","the flat area formed by the thighs when sitting"],
+    ["hug","embrace; hold closely in one's arms"],
+    ["lovingly","affectionately; with great love"],
+    ["burst into tears","suddenly start crying"],
+    ["repeatedly","over and over; again and again"],
+    ["forgive","pardon; excuse"],
+    ["calmly","peacefully; without anger or excitement"],
+    ["care for","look after; take care of"],
+    ["respect","admire; show honor to"]
+  ],
+  conversation: [
+    ["physician","doctor; medical practitioner"],
+    ["temperature","body heat measure; fever level"],
+    ["hear of","know about; be informed of"],
+    ["famous","well-known; renowned"],
+    ["diploma","certificate; graduation document"],
+    ["abroad","overseas; in a foreign country"],
+    ["medicine","medical science; the field of treating illness"],
+    ["homeland","native country; motherland"],
+    ["found (v.)","establish; set up"],
+    ["generous","kind-hearted; willing to give"],
+    ["spare no pains","make every effort; do everything possible"],
+    ["cure","heal; treat a disease"],
+    ["friendly","kind; amiable"],
+    ["helpful","supportive; useful"],
+    ["regard as","consider as; look upon as"],
+    ["dedicated","devoted; committed"],
+    ["it's a pity","it's a shame; too bad"],
+    ["distinguished","prominent; outstanding"],
+    ["professor","university teacher; academic"],
+    ["by the way","incidentally; speaking of which"]
+  ],
+  extra: [
+    ["appreciation","gratitude; thankfulness"],
+    ["lower","reduce; decrease"],
+    ["blood pressure","the force of blood against artery walls"],
+    ["kindness","benevolence; generosity"],
+    ["boost","increase; raise"],
+    ["strength","power; vigor"],
+    ["elderly","aged; old"],
+    ["teenager","adolescent; youth"],
+    ["successful","accomplished; achieving goals"],
+    ["advice","guidance; recommendation"],
+    ["improve","enhance; make better"],
+    ["take care of","look after; attend to"],
+    ["grandchild","the child of one's son or daughter"],
+    ["increase","raise; grow"],
+    ["brain","mind; the organ of thought"],
+    ["function","operation; working"],
+    ["memory","recollection; the ability to remember"],
+    ["respect","honor; esteem"],
+    ["parent","mother or father"],
+    ["member","participant; one of a group"],
+    ["each other","one another; mutually"],
+    ["donate","give; contribute"],
+    ["polite","courteous; well-mannered"],
+    ["cruel","merciless; heartless"],
+    ["lazy","idle; unwilling to work"],
+    ["loving","affectionate; caring"],
+    ["careful","cautious; attentive"]
+  ],
+  extra2: [
+    ["grateful","thankful; appreciative"],
+    ["worthy","deserving; valuable"],
+    ["deserve","merit; be entitled to"],
+    ["pity","sympathy; compassion"],
+    ["failure","lack of success; defeat"],
+    ["meaningful","significant; purposeful"],
+    ["proud","pleased; honored"],
+    ["common","usual; widespread"],
+    ["ordinary","normal; regular"],
+    ["emotion","feeling; sentiment"],
+    ["sick","ill; unwell"],
+    ["poor","needy; lacking money"],
+    ["university","college; higher education institution"],
+    ["textbook","course book; manual"],
+    ["disease","illness; sickness"],
+    ["cure","remedy; heal"],
+    ["patient","person receiving medical care"],
+    ["nurse","caregiver; medical assistant"]
+  ]
+};
